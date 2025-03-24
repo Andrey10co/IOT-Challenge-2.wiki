@@ -15,7 +15,7 @@ A lo largo de los años, estos eventos han causado **pérdidas humanas y materia
 
 * Para abordar este problema, se ha desarrollado un sistema  funcional que permite la monitorización y detección en tiempo real de crecidas en ríos. El sistema emplea sensores de ultrasonido y de lluvia, junto con un buzzer para alertar sobre el aumento crítico del nivel del agua. Se prioriza una notificación in situ mediante alarmas físicas y una visualización en tiempo real, sin depender de redes de telecomunicaciones.
 
-
+Adicionalmente, en esta segunda versión del proyecto, se ha incorporado una web embebida dentro del microcontrolador para visualizar los datos de los sensores en tiempo real y gestionar los actuadores. Esto permite a los usuarios monitorear el sistema de manera remota sin la necesidad de hardware adicional.
 
 ## Estructura de la documentación
 
@@ -39,22 +39,28 @@ A lo largo de los años, estos eventos han causado **pérdidas humanas y materia
 
 El sistema consta de los siguientes módulos:
 
-1.Módulo de Sensado:
+1.Módulo de Censado:
 
-> * Sensor de ultrasonido: Mide la distancia entre el sensor y el nivel del agua.
+- * Sensor de ultrasonido: Mide la distancia entre el sensor y el nivel del agua.
 
-> * Sensor de lluvia: Detecta la presencia y cantidad de precipitación.
+- * Sensor de lluvia: Detecta la presencia y cantidad de precipitación.
 
 2. Módulo de Procesamiento:
 
-> * Arduino: Recibe y procesa las señales de los sensores, comparándolas con umbrales críticos predefinidos.
+- * ESP32: Recibe y procesa las señales de los sensores, comparándolas con umbrales críticos predefinidos.
 3. Módulo de Alerta:
 
-> * Buzzer: Activa una alarma sonora en caso de crecida del agua.
+- * Buzzer: Activa una alarma sonora en caso de crecida del agua.
+
+4. Módulo WEB Embebido:
+
+- * Se ha incorporado una web embebida en el microcontrolador que permite visualizar el estado de los sensores en tiempo real y activar o desactivar los actuadores según sea necesario.
+- * Esta interfaz se desarrolla con HTML, CSS y JavaScript básico, y se aloja en el microcontrolador para garantizar su funcionamiento sin necesidad de conexión externa.
 
 *  Diagrama de bloques (hardware y software)
 
-![Diagrama bloques challenge drawio](https://github.com/user-attachments/assets/5fd0c7f0-7012-4525-a6ba-90da32a4f8e4)
+![image](https://github.com/user-attachments/assets/45ad5ea7-fc98-4727-bb80-001a8ba7d972)
+
 
 * Arquitectura IoT
 ![Mapa conceptual](https://github.com/user-attachments/assets/30f3746a-b09f-4628-9e51-201b70dc2ec7)
@@ -97,13 +103,13 @@ Este enfoque permitió:
 Gracias a este método, se pudo comprobar el funcionamiento del sistema antes de su implementación en un entorno real.
 
 ## Descripción de pruebas realizadas  
-Para las pruebas de funcionamiento, se elaboró un prototipo que permitió aumentar progresivamente el nivel del agua y comprobar la precisión del sensor ultrasónico. Las mediciones obtenidas fueron correctas, con un pequeño margen de error. En una protoboard se montaron un display LCD y un buzzer, los cuales generaron alertas cuando se detectó un cambio considerable en el nivel del agua o la presencia de lluvia.  
+Para las pruebas de funcionamiento, se elaboró un prototipo que permitió aumentar progresivamente el nivel del agua y comprobar la precisión del sensor ultrasónico. Las mediciones obtenidas fueron correctas, con un pequeño margen de error. En una protoboard se montaron un display LCD y un buzzer, los cuales generaron alertas cuando se detectó un cambio considerable en el nivel del agua o la presencia de lluvia, adicionalmente toda la data que obtuvimos se representa satisfactoriamente en la web alojada dentro del microcontrolador.  
 
 ## Comparación de resultados esperados vs. obtenidos  
 - Durante el período de prueba, los resultados fueron acertados, logrando medir correctamente la distancia entre el agua y el sensor y, con base en ello, mostrar las alertas apropiadas, además de detectar la presencia de lluvia. La combinación de ambos sensores permitió reconocer el nivel de amenaza y su causa, ya sea lluvia u otro elemento externo.  
 - Se identificó un fallo en el sensor de lluvia, que enviaba señales cuando estaba mojado, aunque no estuviera lloviendo. Para solucionar este problema, se ajustó la resistencia del sensor, logrando una mejor precisión en la detección.  
 
-## 4. Autoevaluación del Protocolo de Pruebas  
+# 4. Autoevaluación del Protocolo de Pruebas  
 
 ### Análisis crítico del protocolo de pruebas  
 Para estas pruebas, se llenó el recipiente lentamente con agua y se observaron las mediciones obtenidas y las alertas correspondientes. Además, se verificó que el sensor de lluvia tuviera contacto con el agua vertida, asegurando el correcto funcionamiento de ambos sensores de forma síncrona.  
@@ -111,19 +117,20 @@ Para estas pruebas, se llenó el recipiente lentamente con agua y se observaron 
 ### Hallazgos relevantes  
 Las pruebas en un ambiente controlado fueron exitosas; sin embargo, en un entorno real se deben considerar factores externos que puedan afectar las mediciones, como animales o partes de árboles que puedan entrar en contacto con los sensores.  
 
-## 5. Conclusiones  
-- Uno de los principales retos fue ajustar el sensor ultrasónico para medir la distancia correcta en centímetros y determinar los intervalos de alerta (baja, media y alta).  
-- Otro desafío fue manejar los dos tipos de alerta, por lluvia y por nivel de agua, asegurando que una no se sobrepusiera a la otra.  
+# 5. Conclusiones  
+-La implementación del sistema de monitoreo ha sido efectiva, permitiendo la detección temprana de crecidas.
 
-## 6. Trabajo futuro  
+-La integración de la web embebida mejoró la visualización y control de los actuadores.
+
+-Se identificó la necesidad de optimizar el sensor de lluvia para evitar falsas alarmas.
+
+# 6. Trabajo futuro  
 Para mejorar el sistema, se plantean las siguientes mejoras:  
-- **Optimización del sensor de lluvia**: Implementar un sistema de filtrado de señales para evitar falsas alarmas cuando el sensor esté húmedo pero no haya precipitación.  
-- **Integración con redes inalámbricas**: Conectar los sensores a una red IoT mediante Wi-Fi o LoRa para monitoreo remoto en tiempo real.  
-- **Desarrollo de una interfaz gráfica**: Crear una aplicación o dashboard web para visualizar los datos obtenidos y recibir notificaciones en caso de alerta.  
-- **Pruebas en entornos reales**: Ampliar la fase de pruebas en escenarios reales con condiciones climáticas diversas y presencia de elementos externos que puedan afectar las mediciones.  
+- **Optimización del sensor de lluvia**: Implementar un sistema de filtrado de señales para evitar falsas alarmas cuando el sensor esté húmedo pero no haya precipitación.   
+- **Optimización en sistema WEB**: que incluya funcionalidades adicionales como registro de datos históricos, mejora visual de los diferentes apartados.
 - **Consumo energético**: Optimizar el consumo energético del sistema para que pueda operar de manera autónoma con energía solar o baterías de larga duración.  
 
-# 6. Anexos
+# 7. Anexos
 * Código Fuente
 
 ```cmp
@@ -242,10 +249,20 @@ float medirDistancia()
 }
 ```
 
+# 8. Tabla de Responsabilidades
+
+| Tarea                          | Responsable  |
+|--------------------------------|-------------|
+| Diseño del hardware           | Integrante 1 |
+| Implementación de sensores     | Integrante 2 |
+| Programación del Arduino       | Integrante 1 |
+| Desarrollo de la web embebida  | Integrante 2|
+| Pruebas experimentales        | Integrante 1 |
+| Análisis de resultados        | Integrante 2 |
+| Redacción de documentación    | Integrante 1 |
+| Optimización y mejoras        | Integrante 2 |
+
+
 * Material complementario
-# 7. Video de Validación
-📹 Enlace al video demostrativo
+# 9. Video de Validación
 
-https://github.com/user-attachments/assets/9c2d733e-2524-48f4-abb6-0049ff817c14
-
-https://github.com/user-attachments/assets/e4a1c972-552b-4d7d-935b-34d7a9f03031
