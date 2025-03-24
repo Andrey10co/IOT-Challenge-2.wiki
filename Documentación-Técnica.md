@@ -133,120 +133,206 @@ Para mejorar el sistema, se plantean las siguientes mejoras:
 # 7. Anexos
 * Código Fuente
 
-```cmp
+```
 #include <LiquidCrystal.h>
+#include <WiFi.h>
+#include <WebServer.h>
+#include <ArduinoJson.h>
+#include "ESPAsyncWebServer.h"
+#include "SPIFFS.h"
 
-// Definición de pines de conexión para sensores y actuadores
-const int PinTrig = 7;        // Pin de activación del sensor ultrasónico
-const int PinEcho = 6;        // Pin de recepción del eco del sensor ultrasónico
-const int PinBuzzer = 8;      // Pin del buzzer para alertas sonoras
-const int PinLluvia = 9;      // Pin de entrada digital para el sensor de lluvia (D0)
-const float VelSon = 34000.0; // Velocidad del sonido en cm/s para calcular la distancia
+const char* ssid = "Santiago's S24";
+const char* password = "87654321";
 
-// Configuración de la pantalla LCD con los pines correspondientes
-LiquidCrystal lcd(12, 11, 5, 4, 3, 2);
+AsyncWebServer server(80);
 
-// Variables de control para la alerta de lluvia
+#define PIN_TRIGGER 22
+#define PIN_ECHO 23
+#define PIN_SENSOR_LLUVIA 35
+#define PIN_BUZZER 32
+
+const int rs = 19, en = 18, d4 = 4, d5 = 2, d6 = 15, d7 = 13;
+LiquidCrystal lcd(rs, en, d4, d5, d6, d7);
+
+const float VelSon = 34000.0;
+const float AlturaSensor = 20.0;
+
+bool alarmaActiva = true;
 bool alertaLluviaMostrada = false;
 unsigned long tiempoUltimaAlerta = 0;
-const int tiempoEsperaLluvia = 100000; // Intervalo de espera entre alertas (100s)
+const int tiempoEsperaLluvia = 15000;
 
-void setup()
-{
-  Serial.begin(9600); // Inicializa la comunicación serial a 9600 baudios
-  pinMode(PinTrig, OUTPUT);
-  pinMode(PinEcho, INPUT);
-  pinMode(PinBuzzer, OUTPUT);
-  pinMode(PinLluvia, INPUT); // Configurar el sensor de lluvia como entrada digital
+unsigned long ultimoIntentoConexion = 0;  // Guarda el tiempo del último intento de conexión
+const unsigned long intervaloReconexion = 60000;
 
-  lcd.begin(16, 2); // Configura la pantalla LCD con 16 columnas y 2 filas
-  lcd.clear();      // Limpia la pantalla LCD
+void setup() {
+  Serial.begin(9600);
+
+  if (!SPIFFS.begin(true)) {
+    Serial.println("Error al montar SPIFFS");
+    return;
+  }
+
+  WiFi.begin(ssid, password);
+  unsigned long tiempoInicio = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - tiempoInicio < 20000) {
+    delay(1000);
+    Serial.println("Conectando a WiFi...");
+  }
+
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("Error: No se pudo conectar a WiFi");
+  } else {
+    Serial.println("Conectado a WiFi, IP: " + WiFi.localIP().toString());
+  }
+
+  lcd.begin(16, 2);
+  lcd.setCursor(2, 0);
+  lcd.print("Bienvenido!");
+  lcd.setCursor(0, 1);
+  lcd.print("Iniciando...");
+  delay(3000);
+  lcd.clear();
+
+  pinMode(PIN_TRIGGER, OUTPUT);
+  pinMode(PIN_ECHO, INPUT);
+  pinMode(PIN_BUZZER, OUTPUT);
+  pinMode(PIN_SENSOR_LLUVIA, INPUT);
+
+  server.on("/", HTTP_GET, [](AsyncWebServerRequest * request) {
+    request->send(SPIFFS, "/index.html", "text/html");
+  });
+
+  server.on("/data", HTTP_GET, [](AsyncWebServerRequest * request) {
+    DynamicJsonDocument doc(256);
+    float distancia = medirDistancia();
+    float nivelAgua = AlturaSensor - distancia;
+    if (nivelAgua < 0) nivelAgua = 0;
+
+    int sensorLluvia = analogRead(PIN_SENSOR_LLUVIA);
+    bool estaLloviendo = sensorLluvia < 2000;
+
+    doc["nivelAgua"] = nivelAgua;
+    doc["lluvia"] = estaLloviendo;
+
+    String response;
+    serializeJson(doc, response);
+    request->send(200, "application/json", response);
+  });
+
+  server.on("/disableAlarm", HTTP_GET, [](AsyncWebServerRequest * request) {
+    Serial.println("Alarma desactivada");
+    alarmaActiva = false;
+    request->send(200, "text/plain", "Alarma desactivada");
+  });
+
+  server.on("/enableAlarm", HTTP_GET, [](AsyncWebServerRequest * request) {
+    Serial.println("Alarma activada");
+    alarmaActiva = true;
+    request->send(200, "text/plain", "Alarma activada");
+  });
+
+  server.begin();
 }
 
-void loop()
-{
-  // Leer el estado del sensor de lluvia (0 = lluvia detectada, 1 = sin lluvia)
-  int estadoLluvia = digitalRead(PinLluvia);
+void loop() {
+    checkWiFiConnection();
+
+  int estadoLluvia = digitalRead(PIN_SENSOR_LLUVIA);
   String mensajeLluvia = (estadoLluvia == 0) ? "Alerta de Lluvia" : "Sin Lluvia";
 
   Serial.print("Estado de lluvia: ");
   Serial.println(mensajeLluvia);
 
-  // Si se detecta lluvia y ha pasado el tiempo de espera, mostrar alerta en la pantalla LCD
-  if (estadoLluvia == 0 && millis() - tiempoUltimaAlerta >= tiempoEsperaLluvia)
-  {
+  if (estadoLluvia == 0 && millis() - tiempoUltimaAlerta >= tiempoEsperaLluvia) {
     mostrarAlertaLluvia(mensajeLluvia);
-    tiempoUltimaAlerta = millis(); // Registrar el tiempo de la última alerta
+    tiempoUltimaAlerta = millis();
     alertaLluviaMostrada = true;
-  }
-  else
-  {
+  } else {
     alertaLluviaMostrada = false;
   }
 
-  // Si no se está mostrando una alerta de lluvia, medir el nivel del agua
-  if (!alertaLluviaMostrada)
-  {
-    float distancia = medirDistancia(); // Obtener la distancia del agua al sensor
+  if (!alertaLluviaMostrada) {
+    float distancia = medirDistancia();
+    float nivelAgua = AlturaSensor - distancia;
+    if (nivelAgua < 0) nivelAgua = 0;
+
     Serial.print("Nivel de Agua: ");
-    Serial.print(distancia);
+    Serial.print(nivelAgua);
     Serial.println(" cm");
 
-    // Mostrar la distancia en la pantalla LCD
-    lcd.clear();
     lcd.setCursor(0, 0);
     lcd.print("Agua: ");
-    lcd.print(distancia);
-    lcd.print(" cm");
+    lcd.print(nivelAgua);
+    lcd.print(" cm ");
 
     lcd.setCursor(0, 1);
-
-    // Evaluar el nivel del agua y activar alertas en caso necesario
-    if (distancia < 6) // Nivel de agua muy alto (peligro de inundación)
-    {
+    if (nivelAgua > 14) {
       lcd.print("ALERTA: INUNDACION");
-      digitalWrite(PinBuzzer, HIGH); // Activar buzzer
-    }
-    else if (distancia < 10) // Nivel de agua elevado (precaución)
-    {
-      lcd.print("ALERTA: Precaucion");
-      digitalWrite(PinBuzzer, LOW); // Buzzer apagado
-    }
-    else // Nivel de agua dentro del rango seguro
-    {
-      lcd.print("Estado: Normal");
-      digitalWrite(PinBuzzer, LOW); // Buzzer apagado
+      digitalWrite(PIN_BUZZER, HIGH);
+    } else if (nivelAgua > 10) {
+      lcd.print("ALERTA: Precaucion ");
+      digitalWrite(PIN_BUZZER, LOW);
+    } else {
+      lcd.print("Estado: Normal  ");
+      digitalWrite(PIN_BUZZER, LOW);
     }
   }
 
-  delay(500); // Pequeña pausa antes de repetir el ciclo
+  delay(500);
 }
 
-// Función para mostrar la alerta de lluvia en la pantalla LCD con animación de desplazamiento
-void mostrarAlertaLluvia(String mensaje)
-{
-  for (int i = 15; i >= -14; i--)
-  {
-    lcd.clear();
+// Función para mostrar la alerta de lluvia en el LCD
+void mostrarAlertaLluvia(String mensaje) {
+  for (int i = 15; i >= -14; i--) {
     lcd.setCursor(i, 0);
     lcd.print(mensaje);
-    delay(200); // Retardo para el efecto de desplazamiento
+    delay(200);
   }
   lcd.clear();
 }
 
-// Función para medir la distancia con el sensor ultrasónico
-float medirDistancia()
-{
-  digitalWrite(PinTrig, LOW);
+// Función para medir distancia con el sensor ultrasónico
+float medirDistancia() {
+  digitalWrite(PIN_TRIGGER, LOW);
   delayMicroseconds(2);
-  digitalWrite(PinTrig, HIGH);
+  digitalWrite(PIN_TRIGGER, HIGH);
   delayMicroseconds(10);
-  digitalWrite(PinTrig, LOW);
+  digitalWrite(PIN_TRIGGER, LOW);
 
-  unsigned long tiempo = pulseIn(PinEcho, HIGH); // Medir duración del pulso de eco
-  return tiempo * 0.000001 * VelSon / 2.0; // Convertir tiempo a distancia en cm
+  unsigned long tiempo = pulseIn(PIN_ECHO, HIGH);
+  return tiempo * 0.000001 * VelSon / 2.0;
 }
+void checkWiFiConnection() {
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("WiFi desconectado. Intentando reconectar...");
+
+    // Si ha pasado 1 minuto desde el último intento
+    if (millis() - ultimoIntentoConexion >= intervaloReconexion) {
+      Serial.println("Reiniciando WiFi...");
+      WiFi.disconnect(true);  // Desconecta completamente
+      WiFi.mode(WIFI_OFF);    // Apaga el WiFi
+      delay(1000);
+      WiFi.mode(WIFI_STA);    // Enciende el WiFi en modo estación
+      WiFi.begin(ssid, password);  // Intenta conectarse de nuevo
+
+      unsigned long startAttemptTime = millis();
+      while (WiFi.status() != WL_CONNECTED && millis() - startAttemptTime < 15000) {
+        Serial.print(".");
+        delay(500);
+      }
+
+      if (WiFi.status() == WL_CONNECTED) {
+        Serial.println("\nWiFi reconectado exitosamente, IP: " + WiFi.localIP().toString());
+      } else {
+        Serial.println("\nError: No se pudo reconectar a WiFi.");
+      }
+
+      ultimoIntentoConexion = millis();
+    }
+  }
+}
+
 ```
 
 # 8. Tabla de Responsabilidades
