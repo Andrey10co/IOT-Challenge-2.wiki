@@ -118,11 +118,11 @@ Para estas pruebas, se llenó el recipiente lentamente con agua y se observaron 
 Las pruebas en un ambiente controlado fueron exitosas; sin embargo, en un entorno real se deben considerar factores externos que puedan afectar las mediciones, como animales o partes de árboles que puedan entrar en contacto con los sensores.  
 
 # 5. Conclusiones  
--La implementación del sistema de monitoreo ha sido efectiva, permitiendo la detección temprana de crecidas.
+- La implementación del sistema de monitoreo ha sido efectiva, permitiendo la detección temprana de crecidas.
 
--La integración de la web embebida mejoró la visualización y control de los actuadores.
+- La integración de la web embebida mejoró la visualización y control de los actuadores.
 
--Se identificó la necesidad de optimizar el sensor de lluvia para evitar falsas alarmas.
+- Se identificó la necesidad de optimizar el sensor de lluvia para evitar falsas alarmas.
 
 # 6. Trabajo futuro  
 Para mejorar el sistema, se plantean las siguientes mejoras:  
