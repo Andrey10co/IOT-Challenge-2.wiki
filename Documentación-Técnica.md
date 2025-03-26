@@ -13,7 +13,7 @@ A lo largo de los años, estos eventos han causado **pérdidas humanas y materia
 
 ## Justificación
 
-* Para abordar este problema, se ha desarrollado un sistema  funcional que permite la monitorización y detección en tiempo real de crecidas en ríos. El sistema emplea sensores de ultrasonido y de lluvia, junto con un buzzer para alertar sobre el aumento crítico del nivel del agua. Se prioriza una notificación in situ mediante alarmas físicas y una visualización en tiempo real, sin depender de redes de telecomunicaciones.
+* Para abordar este problema, se ha desarrollado un sistema  funcional que permite la monitorización y detección en tiempo real de crecidas en ríos. El sistema emplea sensores de ultrasonido y de lluvia, junto con un buzzer para alertar sobre el aumento crítico del nivel del agua. Se prioriza una notificación in situ mediante alarmas físicas y una visualización en tiempo la cual se podra ver desde una pagina web por medio de una red wifi.
 
 Adicionalmente, en esta segunda versión del proyecto, se ha incorporado una web embebida dentro del microcontrolador para visualizar los datos de los sensores en tiempo real y gestionar los actuadores. Esto permite a los usuarios monitorear el sistema de manera remota sin la necesidad de hardware adicional.
 
@@ -24,9 +24,9 @@ Adicionalmente, en esta segunda versión del proyecto, se ha incorporado una web
 # 2. Solución Propuesta
 ## Restricciones de Diseño
 
-* **Técnicas:** El sistema debía ser autónomo y no depender de internet o redes de comunicación para su funcionamiento.
+* **Técnicas:** El sistema debe poder mostrar medidas precisas del nivel del rio a su vez del estado de lluvia. Un historico de esta informacion asi como el valor actual de los sensores se deberan mostrar por medio de una pagina web, cuyo servidor estara almacenado dentro del esp32, y esta se podra acceder por una WLAN.
 
-* **Económicas:** Se buscó utilizar componentes accesibles como Arduino, sensores de ultrasonido y de lluvia, y un buzzer para alertas.
+* **Económicas:** Se buscó utilizar componentes accesibles como ESP32, sensores de ultrasonido y de lluvia, y un buzzer para alertas.
 
 
 * **Espacio:** El prototipo debía ser compacto y resistente a condiciones de humedad y exposición prolongada.
@@ -54,7 +54,7 @@ El sistema consta de los siguientes módulos:
 
 4. Módulo WEB Embebido:
 
-- * Se ha incorporado una web embebida en el microcontrolador que permite visualizar el estado de los sensores en tiempo real y activar o desactivar los actuadores según sea necesario.
+- * Se ha incorporado un servidor web embebido en el microcontrolador que permite visualizar el estado de los sensores en tiempo real y activar o desactivar los actuadores según sea necesario. 
 - * Esta interfaz se desarrolla con HTML, CSS y JavaScript básico, y se aloja en el microcontrolador para garantizar su funcionamiento sin necesidad de conexión externa.
 
 *  Diagrama de bloques (hardware y software)
@@ -85,9 +85,6 @@ Alerta baja 🟢: Si la distancia es mayor a 10 cm, no se activa ninguna alarma.
 * * Si el nivel del agua alcanza el umbral de alerta alta (menos de 6 cm), se activa el buzzer para emitir una señal sonora de advertencia.
 * * La duración de la alarma y la repetición de las alertas dependen del tiempo en que se mantenga el nivel crítico.
 
-
-* Diagrama esquematico 
-![Sensor de nivel de Agua](https://github.com/user-attachments/assets/80bc2616-d414-46e5-82fd-ec1a4eaee8ed)
 
 
 
