@@ -24,7 +24,7 @@ Adicionalmente, en esta segunda versión del proyecto, se ha incorporado una web
 # 2. Solución Propuesta
 ## Restricciones de Diseño
 
-* **Técnicas:** El sistema debe poder mostrar medidas precisas del nivel del rio a su vez del estado de lluvia. Un historico de esta informacion asi como el valor actual de los sensores se deberan mostrar por medio de una pagina web, cuyo servidor estara almacenado dentro del esp32, y esta se podra acceder por una WLAN.
+* **Técnicas:** El sistema debe poder mostrar medidas precisas del nivel del rio a su vez del estado de lluvia. Un historico de esta informacion asi como el valor actual de los sensores se deberan mostrar por medio de una pagina web, cuyo servidor estara almacenado dentro del esp32, y esta se podra acceder por una WLAN. el apartado de sensores operara en un hilo diferente a los demas procesos.
 
 * **Económicas:** Se buscó utilizar componentes accesibles como ESP32, sensores de ultrasonido y de lluvia, y un buzzer para alertas.
 
