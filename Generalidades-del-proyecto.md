@@ -16,11 +16,23 @@ El sistema monitorea en tiempo real el nivel del agua y la presencia de lluvia. 
 * Pantalla LCD 16x2 – Muestra información en tiempo real.
 * Buzzer – Alarma sonora en caso de alerta alta.
 * Cables y protoboard – Para las conexiones.
-* Fuente de alimentación (5V o batería externa) – Para energizar el sistema.
+* Fuente de alimentación (ARDUINO UNO) – Para energizar el sistema.
 
-### Software
-* Arduino IDE – Programación del microcontrolador.
-* Librerías para la pantalla LCD y sensores (LiquidCrystal, NewPing, Wifi.h etc.).
+### **Software Utilizado**
+
+#### **Arduino IDE**  
+- Entorno de desarrollo para programar y cargar código en el ESP32.  
+
+#### **Librerías**  
+
+- **LiquidCrystal** → Controla pantallas LCD (HD44780).  
+- **WiFi** → Conecta el ESP32 a redes WiFi.
+- **ArduinoJson** → Maneja datos en formato JSON.  
+- **ESPAsyncWebServer** → Servidor web asíncrono para mejor rendimiento.  
+- **SPIFFS** → Almacena archivos web (HTML, CSS, JS) en la memoria del ESP32.  
+
+#### **Plugin ESP32FS**  
+- Permite subir archivos al SPIFFS desde Arduino IDE.  
 
 ## Implementación
 1. Conexión de sensores y actuadores:
@@ -30,11 +42,15 @@ El sistema monitorea en tiempo real el nivel del agua y la presencia de lluvia. 
 * El buzzer se activa si la alerta es alta.
 * Permanece activo un panel de control en citio para la administración de todas sensores del prototipo.
 
-2. Configuración de Umbrales:
-* Alerta baja: Más de 10 cm de distancia.
-* Alerta media: Entre 6 y 10 cm.
-* Alerta alta: Menos de 6 cm → Se activa el buzzer.
-* Nivel crítico (2 cm o menos): Equivalente a 1 metro en escala real, indicando posible desbordamiento.
+### **Configuración de Umbrales**
+
+Dado que el contenedor del prototipo tiene una altura de **20 cm**, hemos establecido una escala en la que **2 cm de nivel de agua representan 1 metro en la realidad**. Así, cuando el agua alcance los **20 cm**, equivaldrá a **10 metros** en un entorno real, indicando un posible desbordamiento.
+
+#### **Niveles de Alerta:**
+- **Estado Normal** → Menos de **10 cm** de agua.  
+- **Alerta Baja** → Entre **10 cm y 14 cm** (precaución).  
+- **Alerta Alta** → Más de **14 cm** → Se activa el buzzer.  
+- **Nivel Crítico** → **20 cm (equivalente a 10 m reales)** → Indica posible desbordamiento. 
 
 1. Lógica de programación en Arduino:
 * Lectura continua de sensores.
