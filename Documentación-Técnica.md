@@ -91,7 +91,7 @@ Alerta baja 🟢: Si la distancia es mayor a 10 cm, no se activa ninguna alarma.
 # 3. Configuración Experimental, Resultados y Análisis
 ## Entornos de Pruebas
 
-Las pruebas se desarrollaron en un **entorno controlado**, donde se simuló el aumento del nivel de los ríos virtiendo agua en un **recipiente** que permitió replicar, a escala, las crecidas. El sensor ultrasonico se ubico en la parte superior de este recipiente para poder calcular la distancia de este respecto al agua. El sensor de lluvia se ubico en una posicion que le permitiera estar en contacto con el agua al momento de hacer las pruebas.
+Las pruebas se desarrollaron en un **entorno controlado**, donde se simuló el aumento del nivel de los ríos virtiendo agua en un **recipiente** que permitió replicar, a escala, las crecidas. El sensor ultrasonico se ubico en la parte superior de este recipiente para poder calcular la distancia de este respecto al agua. El sensor de lluvia se ubico en una posicion que le permitiera estar en contacto con el agua al momento de hacer las pruebas.Ademas se creo una pagina web donde podioamos probar la conexion el servidor embebido, la muestra de datos y el control de alarmas.
 
 Este enfoque permitió:  
 - Evaluar la **efectividad** de la solución propuesta  
