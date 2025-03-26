@@ -38,9 +38,10 @@ El sistema monitorea en tiempo real el nivel del agua y la presencia de lluvia. 
 1. Conexión de sensores y actuadores:
 * El sensor de ultrasonido se instala sobre el agua para medir su nivel.
 * El sensor de lluvia se coloca en un área expuesta para detectar precipitaciones.
-* La pantalla LCD se conecta a Arduino para mostrar los niveles en tiempo real.
+* La pantalla LCD se conecta AL ESP32 para mostrar los niveles en tiempo real.
 * El buzzer se activa si la alerta es alta.
-* Permanece activo un panel de control en citio para la administración de todas sensores del prototipo.
+* Se configura la conexion a una red WIFI especifica
+* Se inicia un servidor que va a permitir mostrar una pagina web con los datos de los sensores.
 
 ### **Configuración de Umbrales**
 
